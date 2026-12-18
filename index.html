@@ -5,162 +5,642 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>日报填写系统</title>
     <style>
+        :root {
+            --primary: #5b8def;
+            --primary-strong: #4a7ce0;
+            --primary-soft: #eef4ff;
+            --primary-tint: #f7fafe;
+            --success: #4fb583;
+            --success-dark: #43a274;
+            --warning: #e3a25a;
+            --danger: #e07b7b;
+            --purple: #a294f0;
+            --text: #33405a;
+            --text-secondary: #5b6982;
+            --text-muted: #9ba6bb;
+            --border: #e9eef6;
+            --border-strong: #dde5f0;
+            --bg: #f5f8fd;
+            --card: #ffffff;
+            --radius: 14px;
+            /* 字体：西文优先圆润无衬线，中文回退到系统柔和黑体 */
+            --font-main: "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei UI", "微软雅黑", sans-serif;
+            --font-num: "Quicksand", "Nunito", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "微软雅黑", sans-serif;
+            /* 卡通爪印（猫爪/狗爪）图标 */
+            --paw-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%23c9dcfa'%3E%3Cellipse cx='15' cy='21' rx='7' ry='8.6'/%3E%3Cellipse cx='27' cy='13' rx='7' ry='9'/%3E%3Cellipse cx='39' cy='13' rx='7' ry='9'/%3E%3Cellipse cx='51' cy='21' rx='7' ry='8.6'/%3E%3Cpath d='M32 27c10 0 18 7.5 18 15.4 0 7.2-7.6 11.6-18 11.6S14 49.6 14 42.4C14 34.5 22 27 32 27z'/%3E%3C/g%3E%3C/svg%3E");
+            --paw-icon-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%23ffffff'%3E%3Cellipse cx='15' cy='21' rx='7' ry='8.6'/%3E%3Cellipse cx='27' cy='13' rx='7' ry='9'/%3E%3Cellipse cx='39' cy='13' rx='7' ry='9'/%3E%3Cellipse cx='51' cy='21' rx='7' ry='8.6'/%3E%3Cpath d='M32 27c10 0 18 7.5 18 15.4 0 7.2-7.6 11.6-18 11.6S14 49.6 14 42.4C14 34.5 22 27 32 27z'/%3E%3C/g%3E%3C/svg%3E");
+        }
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: "微软雅黑", sans-serif;
+            font-family: var(--font-main);
+        }
+        html {
+            -webkit-text-size-adjust: 100%;
         }
         body {
-            background-color: #f5f5f5;
-            padding: 20px;
+            background:
+                radial-gradient(circle at 12% -10%, #eaf1ff 0%, rgba(234, 241, 255, 0) 55%),
+                radial-gradient(circle at 88% 0%, #f3eefc 0%, rgba(243, 238, 252, 0) 50%),
+                var(--bg);
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 26px 20px 44px;
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.65;
+            letter-spacing: 0.2px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            -webkit-tap-highlight-color: transparent;
         }
         .container {
-            max-width: 1200px;
+            position: relative;
+            max-width: 1180px;
             margin: 0 auto;
-            background: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            background: var(--card);
+            padding: 0 30px 34px;
+            border-radius: 22px;
+            box-shadow: 0 18px 48px rgba(84, 108, 150, 0.09), 0 2px 8px rgba(84, 108, 150, 0.04);
         }
-        .switch-btn {
-            text-align: center;
+        /* 顶部标题区 */
+        .app-header {
+            padding: 26px 0 18px;
+            border-bottom: 1px solid var(--border);
             margin-bottom: 20px;
         }
-        .switch-btn button {
-            padding: 8px 20px;
-            margin: 0 10px;
-            border: none;
+        .app-header h1 {
+            font-size: 21px;
+            font-weight: 600;
+            color: var(--text);
+            letter-spacing: 0.9px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .app-header h1::before {
+            content: "";
+            width: 5px;
+            height: 20px;
             border-radius: 4px;
-            background: #2c3e50;
-            color: white;
+            background: linear-gradient(180deg, #8fb3ff, var(--primary));
+        }
+        /* 标题后的小爪印 */
+        .app-header h1::after {
+            content: "";
+            width: 18px;
+            height: 18px;
+            margin-left: -2px;
+            background: var(--paw-icon) no-repeat center / contain;
+            transform: rotate(14deg);
+            opacity: 0.95;
+        }
+        /* 页面角落的卡通爪印装饰 */
+        .paw-deco {
+            position: absolute;
+            background: var(--paw-icon) no-repeat center / contain;
+            pointer-events: none;
+            user-select: none;
+        }
+        .paw-deco.paw-a {
+            top: 18px;
+            right: 26px;
+            width: 40px;
+            height: 40px;
+            transform: rotate(18deg);
+            opacity: 0.9;
+        }
+        .paw-deco.paw-b {
+            top: 58px;
+            right: 70px;
+            width: 20px;
+            height: 20px;
+            transform: rotate(-16deg);
+            opacity: 0.7;
+        }
+        .app-header p {
+            margin-top: 7px;
+            margin-left: 15px;
+            font-size: 13px;
+            font-weight: 400;
+            letter-spacing: 0.4px;
+            color: var(--text-muted);
+        }
+        /* 切换标签（胶囊分段控件） */
+        .switch-btn {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            width: fit-content;
+            margin: 0 auto 24px;
+            padding: 4px;
+            background: #f3f6fc;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+        }
+        .switch-btn button {
+            padding: 9px 26px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            border-radius: 999px;
             cursor: pointer;
+            transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
         }
         .switch-btn button:hover {
-            background: #34495e;
+            color: var(--primary);
+            background: #eaf1ff;
+        }
+        .switch-btn button.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 3px 10px rgba(91, 141, 239, 0.16);
         }
         .form-section, .admin-section {
             display: none;
         }
         .form-section.active, .admin-section.active {
             display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 基本信息卡片 */
+        .basic-card {
+            background: linear-gradient(180deg, #fbfcff 0%, #f7faff 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 22px;
+            margin-bottom: 24px;
+        }
+        .basic-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px 20px;
         }
         .form-row {
             display: flex;
-            align-items: center;
-            margin-bottom: 15px;
-            gap: 10px;
-        }
-        .form-row label {
-            width: 80px;
-            font-weight: bold;
-        }
-        .form-row select, .form-row input, .form-row textarea {
-            flex: 1;
-            padding: 8px 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 14px;
-        }
-        .form-row textarea {
-            min-height: 60px;
-            resize: vertical;
+            flex-direction: column;
         }
         .date-row {
             display: flex;
-            align-items: center;
-            margin-bottom: 15px;
-            gap: 10px;
+            flex-direction: column;
         }
+        .form-row label,
         .date-row label {
-            width: 80px;
-            font-weight: bold;
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.6px;
+            color: #8693aa;
+            margin-bottom: 7px;
         }
-        .date-row input {
-            flex: 1;
-            padding: 8px 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
+        /* 姓名：标签与选中值都加粗，方便快速定位 */
+        .form-row:has(> #username) label {
+            font-weight: 600;
+            color: #6b7a93;
+        }
+        #username {
+            font-weight: 600;
+            color: var(--text);
+            letter-spacing: 0.5px;
+        }
+        /* 统一表单控件外观 */
+        select, input, textarea {
+            padding: 10px 13px;
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
             font-size: 14px;
+            font-family: inherit;
+            line-height: 1.5;
+            letter-spacing: 0.3px;
+            color: var(--text);
+            background-color: #fff;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            outline: none;
         }
+        .date-row input,
+        .form-row select,
+        .form-row input,
+        .form-row textarea {
+            width: 100%;
+        }
+        select {
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239ba6bb' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 34px;
+            cursor: pointer;
+        }
+        select:hover, input:hover, textarea:hover {
+            border-color: #cfd9e8;
+        }
+        select:focus, input:focus, textarea:focus {
+            border-color: #a9c3f5;
+            background-color: #fdfeff;
+            box-shadow: 0 0 0 4px rgba(91, 141, 239, 0.1);
+        }
+        ::placeholder {
+            color: #b7c1d2;
+            font-weight: 400;
+            letter-spacing: 0.2px;
+        }
+        /* 项目明细区标题 */
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            color: var(--text);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-title::before {
+            content: "";
+            width: 4px;
+            height: 14px;
+            border-radius: 3px;
+            background: var(--primary);
+        }
+        /* 项目行表头提示 */
+        .project-head {
+            display: flex;
+            gap: 12px;
+            padding: 0 14px 8px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+        .project-head span:nth-child(1) { width: 22%; }
+        .project-head span:nth-child(2) { flex: 1; }
+        .project-head span:nth-child(3) { width: 15%; }
         .project-row {
             display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
+            gap: 12px;
             align-items: flex-start;
+            padding: 14px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: #fff;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .project-row:focus-within {
+            border-color: #bcd3f7;
+            box-shadow: 0 6px 18px rgba(91, 141, 239, 0.08);
+        }
+        .project-row select,
+        .project-row textarea {
+            padding: 10px 12px;
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            font-size: 14px;
+            color: var(--text);
+            background-color: #fff;
+        }
+        .project-row select {
+            padding-right: 32px;
         }
         .project-row .project-select {
-            width: 20%;
-            padding: 8px 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 14px;
+            width: 22%;
+            flex-shrink: 0;
         }
         .project-row .long-input {
             flex: 1;
-            padding: 8px 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            min-height: 60px;
+            min-height: 72px;
+            resize: vertical;
+            line-height: 1.6;
+            font-family: inherit;
         }
         .project-row .status-select {
             width: 15%;
+            flex-shrink: 0;
+        }
+        /* 项目名称自定义下拉：只露 7~8 项，其余靠右侧滚动 */
+        .project-row .project-select {
+            display: none;
+        }
+        .proj-dd {
+            position: relative;
+            width: 22%;
+            flex-shrink: 0;
+        }
+        .proj-dd-trigger {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 12px;
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            background-color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            letter-spacing: 0.3px;
+            color: var(--text);
+            text-align: left;
+            cursor: pointer;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .proj-dd-trigger:hover {
+            border-color: #cfd9e8;
+        }
+        .proj-dd-label {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .proj-dd-label.is-placeholder {
+            color: #b7c1d2;
+        }
+        .proj-dd-caret {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239ba6bb' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+            transition: transform 0.2s ease;
+        }
+        .proj-dd.open .proj-dd-trigger {
+            border-color: #a9c3f5;
+            box-shadow: 0 0 0 4px rgba(91, 141, 239, 0.1);
+        }
+        .proj-dd.open .proj-dd-caret {
+            transform: rotate(180deg);
+        }
+        .proj-dd-panel {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            width: 100%;
+            min-width: 218px;
+            max-height: 272px;
+            overflow-y: auto;
+            padding: 6px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 16px 40px rgba(84, 108, 150, 0.16);
+            z-index: 60;
+            display: none;
+            overscroll-behavior: contain;
+        }
+        .proj-dd.open .proj-dd-panel {
+            display: block;
+            animation: ddIn 0.18s ease;
+        }
+        @keyframes ddIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .proj-dd-option {
+            display: block;
+            width: 100%;
             padding: 8px 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            font-family: inherit;
+            font-size: 13.5px;
+            letter-spacing: 0.2px;
+            color: var(--text-secondary);
+            text-align: left;
+            cursor: pointer;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .proj-dd-option:hover {
+            background: #f2f7ff;
+            color: var(--primary);
+        }
+        .proj-dd-option.selected {
+            background: #eef4ff;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .proj-dd-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+        .proj-dd-panel::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .proj-dd-panel::-webkit-scrollbar-thumb {
+            background: #dbe4f2;
+            border-radius: 999px;
+        }
+        .proj-dd-panel::-webkit-scrollbar-thumb:hover {
+            background: #c3d2e8;
+        }
+        /* 移动端字段小标签（桌面端隐藏） */
+        .field-label {
+            display: none;
         }
         .add-row-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            background: #3498db;
-            color: white;
-            border: none;
-            font-size: 20px;
+            width: 100%;
+            height: 46px;
+            border-radius: 14px;
+            background: var(--primary-tint);
+            color: var(--primary);
+            border: 1.5px dashed #c3d6f8;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
             cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto;
+            gap: 4px;
         }
         .add-row-btn:hover {
-            background: #2980b9;
+            background: #eef4ff;
+            border-color: var(--primary);
+        }
+        .add-row-btn:active {
+            transform: scale(0.995);
         }
         .submit-area {
-            text-align: center;
-            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 26px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
         }
         .submit-btn, .resubmit-btn, .export-btn {
-            padding: 10px 30px;
+            padding: 11px 32px;
             border: none;
-            border-radius: 4px;
-            background: #27ae60;
-            color: white;
-            font-size: 16px;
+            border-radius: 999px;
+            font-size: 15px;
+            font-weight: 600;
             cursor: pointer;
-            margin: 0 5px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            letter-spacing: 1px;
+        }
+        .submit-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            background: linear-gradient(180deg, #5fc295, #4fb583);
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(79, 181, 131, 0.26);
+        }
+        /* 提交按钮里的小爪印 */
+        .submit-btn::after {
+            content: "";
+            width: 15px;
+            height: 15px;
+            background: var(--paw-icon-light) no-repeat center / contain;
+            transform: rotate(12deg);
+            opacity: 0.92;
+        }
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 9px 22px rgba(79, 181, 131, 0.3);
         }
         .resubmit-btn {
-            background: #e67e22;
+            background: linear-gradient(180deg, #f0b57c, #e3a25a);
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(227, 162, 90, 0.24);
+        }
+        .resubmit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 9px 22px rgba(227, 162, 90, 0.3);
         }
         .export-btn {
-            background: #9b59b6;
+            background: linear-gradient(180deg, #b3a6f5, #a294f0);
+            color: #fff;
+            box-shadow: 0 5px 14px rgba(162, 148, 240, 0.24);
+            padding: 9px 22px;
+            font-size: 14px;
+        }
+        .export-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(162, 148, 240, 0.3);
         }
         .submit-btn:disabled {
-            background: #bdc3c7;
+            background: #e3e9f2;
+            color: #a7b2c6;
+            box-shadow: none;
             cursor: not-allowed;
+            transform: none;
+        }
+        .submit-btn:active:not(:disabled),
+        .resubmit-btn:active,
+        .export-btn:active {
+            transform: translateY(0) scale(0.99);
+        }
+        /* 管理区 */
+        .admin-section h2 {
+            color: var(--text);
+            font-size: 17px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            border-left: 4px solid var(--primary);
+            border-radius: 3px;
+            padding-left: 12px;
+            margin-bottom: 16px;
+        }
+        .filter-bar {
+            margin-bottom: 14px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            background: #f8fafd;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px 16px;
+        }
+        .filter-bar select, .filter-bar input {
+            width: auto;
+            padding: 9px 13px;
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            font-size: 14px;
+            color: var(--text);
+            background-color: #fff;
+            outline: none;
+        }
+        .filter-bar select {
+            padding-right: 34px;
+        }
+        .filter-bar span {
+            color: var(--text-muted);
+            font-size: 13px;
+            letter-spacing: 0.3px;
+        }
+        .filter-bar button {
+            padding: 9px 20px;
+            border: none;
+            border-radius: 999px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 12px rgba(91, 141, 239, 0.22);
+        }
+        .filter-bar button:hover {
+            background: var(--primary-strong);
+            transform: translateY(-1px);
+        }
+        .filter-bar button#showAllBtn {
+            background: #fff;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+            box-shadow: none;
+        }
+        .filter-bar button#showAllBtn:hover {
+            border-color: #bcd3f7;
+            color: var(--primary);
+            background: #f5f9ff;
+        }
+        /* 工具栏 */
+        .table-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 12px;
+        }
+        .table-wrap {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: auto;
+            max-height: 68vh;
+            box-shadow: 0 4px 16px rgba(84, 108, 150, 0.05);
+            -webkit-overflow-scrolling: touch;
         }
         .admin-table {
             width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-            font-size: 14px;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 13.5px;
+            letter-spacing: 0.15px;
+            font-variant-numeric: tabular-nums;
             table-layout: fixed;
+            min-width: 980px;
         }
         .admin-table th, .admin-table td {
-            border: 1px solid #c9d6e8;
-            padding: 12px;
+            padding: 12px 14px;
             text-align: left;
+            border-bottom: 1px solid #f1f4fa;
         }
         /* 窄列：单行平铺不换行；工作内容列（第5列）占剩余空间并自动换行 */
         .admin-table thead th { white-space: nowrap; }
@@ -176,73 +656,131 @@
             text-overflow: ellipsis;
         }
         .admin-table tbody td:nth-child(5) {
-            word-break: break-all;
+            word-break: break-word;
+            line-height: 1.65;
         }
-        .admin-table thead th:nth-child(1) { width: 105px; }
-        .admin-table thead th:nth-child(2) { width: 170px; }
-        .admin-table thead th:nth-child(3) { width: 90px; }
-        .admin-table thead th:nth-child(4) { width: 150px; }
-        .admin-table thead th:nth-child(6) { width: 80px; }
-        .admin-table thead th:nth-child(7) { width: 90px; }
-        .admin-table thead th:nth-child(8) { width: 90px; }
+        /* 日期 / 时间 / 进度列使用圆润数字字体，对齐更整齐 */
+        .admin-table tbody td:nth-child(1),
+        .admin-table tbody td:nth-child(2),
+        .admin-table tbody td:nth-child(6) {
+            font-family: var(--font-num);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.2px;
+        }
+        .admin-table thead th:nth-child(1) { width: 112px; }
+        .admin-table thead th:nth-child(2) { width: 168px; }
+        .admin-table thead th:nth-child(3) { width: 88px; }
+        .admin-table thead th:nth-child(4) { width: 168px; }
+        .admin-table thead th:nth-child(6) { width: 86px; }
+        .admin-table thead th:nth-child(7) { width: 112px; }
+        .admin-table thead th:nth-child(8) { width: 92px; }
         .admin-table thead th {
-            background: linear-gradient(180deg, #3a77c9, #2b5d9e);
-            color: white;
-            font-weight: bold;
+            background: #f4f7fd;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 13px;
             position: sticky;
             top: 0;
+            z-index: 1;
+            border-bottom: 1px solid var(--border);
+            letter-spacing: 0.6px;
+        }
+        .admin-table thead th:first-child { border-top-left-radius: 15px; }
+        .admin-table thead th:last-child { border-top-right-radius: 15px; }
+        .admin-table tbody tr {
+            transition: background-color 0.18s ease;
         }
         .admin-table tbody tr:nth-child(odd) {
-            background-color: #eef5fc;
+            background-color: #fbfcff;
         }
         .admin-table tbody tr:nth-child(even) {
             background-color: #ffffff;
         }
         .admin-table tbody tr:hover {
-            background-color: #dcebf9;
+            background-color: #f5f9ff;
+        }
+        .admin-table tbody tr:last-child td {
+            border-bottom: none;
         }
         .admin-table tr.invalid {
-            background-color: #fbe9e9 !important;
-            color: #a94442;
+            background-color: #fff6f6 !important;
+            color: #cc6d6d;
         }
         .admin-table tr.weekend {
-            background-color: #e8f4fd !important;
-            color: #2c5f8a;
+            background-color: #f5fbff !important;
+            color: #5b93b8;
         }
+        /* 状态徽章 */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.5;
+            white-space: nowrap;
+        }
+        .badge-start { background: #f2f5fa; color: #7c8aa3; }
+        .badge-low { background: #eef4ff; color: #5285e0; }
+        .badge-mid { background: #f0f0fe; color: #6a67c9; }
+        .badge-high { background: #fff6e8; color: #c1863f; }
+        .badge-done { background: #edfaf3; color: #3f9e73; }
+        .badge-muted { background: #f3f6fa; color: #a3aec1; }
+        .badge-status-normal { background: #edfaf3; color: #3f9e73; }
+        .badge-status-leave { background: #fff6ec; color: #c0864d; }
+        .badge-status-other { background: #f5f2ff; color: #7b6bd0; }
+        .badge-valid { background: #edfaf3; color: #3f9e73; }
+        .badge-invalid { background: #fff1f1; color: #cc6d6d; }
+        .badge-weekend { background: #eef8ff; color: #5490bd; }
         .pagination {
             display: flex;
             justify-content: flex-end;
             align-items: center;
             gap: 12px;
-            margin: 15px 0 5px;
+            margin: 16px 4px 0;
             flex-wrap: wrap;
         }
         .pagination .page-info {
-            color: #44576d;
+            color: var(--text-secondary);
             font-size: 13px;
+            letter-spacing: 0.3px;
+            font-variant-numeric: tabular-nums;
         }
         .pagination button {
-            padding: 6px 14px;
-            border: 1px solid #2b5d9e;
-            background: white;
-            color: #2b5d9e;
-            border-radius: 4px;
+            padding: 8px 16px;
+            border: 1px solid var(--border-strong);
+            background: #fff;
+            color: var(--text-secondary);
+            border-radius: 999px;
             cursor: pointer;
             font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.4px;
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         }
         .pagination button:hover:not(:disabled) {
-            background: #2b5d9e;
-            color: white;
+            background: #f2f7ff;
+            border-color: #bcd3f7;
+            color: var(--primary);
         }
         .pagination button:disabled {
-            opacity: 0.4;
+            opacity: 0.45;
             cursor: not-allowed;
         }
         .pagination select, .pagination input {
-            padding: 6px 8px;
-            border: 1px solid #c9d6e8;
-            border-radius: 4px;
+            width: auto;
+            padding: 8px 10px;
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
             font-size: 13px;
+            color: var(--text);
+            background-color: #fff;
+            outline: none;
+        }
+        .pagination select {
+            padding-right: 32px;
         }
         .pagination .page-jump {
             display: flex;
@@ -250,34 +788,322 @@
             align-items: center;
         }
         .pagination .page-jump input {
-            width: 55px;
+            width: 64px;
             text-align: center;
         }
-        .admin-section h2 {
-            color: #2b5d9e;
-            border-left: 4px solid #2b5d9e;
-            padding-left: 10px;
-            margin-bottom: 15px;
-        }
-        .filter-bar {
-            margin-bottom: 20px;
+        /* 提交成功 · 您辛苦了弹窗 */
+        .thanks-mask {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
             display: flex;
-            gap: 10px;
             align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(70, 90, 125, 0.16);
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
         }
-        .filter-bar select, .filter-bar input {
-            padding: 8px 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 14px;
+        .thanks-mask.show {
+            opacity: 1;
+            visibility: visible;
         }
-        .filter-bar button {
-            padding: 8px 15px;
+        .thanks-card {
+            position: relative;
+            width: min(360px, 100%);
+            padding: 30px 26px 24px;
+            text-align: center;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            box-shadow: 0 24px 60px rgba(84, 108, 150, 0.18);
+            transform: translateY(12px) scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .thanks-mask.show .thanks-card {
+            transform: translateY(0) scale(1);
+        }
+        .thanks-paw {
+            width: 62px;
+            height: 62px;
+            margin: 0 auto 10px;
+            background: var(--paw-icon) no-repeat center / contain;
+            animation: pawPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes pawPop {
+            from { transform: scale(0.55) rotate(-14deg); opacity: 0; }
+            to { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .thanks-card h3 {
+            font-size: 19px;
+            font-weight: 600;
+            letter-spacing: 1.4px;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+        .thanks-card p {
+            font-size: 13.5px;
+            line-height: 1.9;
+            letter-spacing: 0.3px;
+            color: var(--text-secondary);
+        }
+        .thanks-btn {
+            margin-top: 20px;
+            padding: 11px 30px;
+            min-height: 44px;
             border: none;
-            border-radius: 4px;
-            background: #3498db;
-            color: white;
+            border-radius: 999px;
+            font-size: 14.5px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #fff;
             cursor: pointer;
+            background: linear-gradient(180deg, #74aaf6, var(--primary));
+            box-shadow: 0 6px 16px rgba(91, 141, 239, 0.26);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .thanks-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 9px 22px rgba(91, 141, 239, 0.3);
+        }
+        .thanks-btn:active {
+            transform: scale(0.99);
+        }
+        /* 弹窗四角的小爪印 */
+        .thanks-corner {
+            position: absolute;
+            background: var(--paw-icon) no-repeat center / contain;
+            pointer-events: none;
+        }
+        .thanks-corner.c1 {
+            top: 16px;
+            left: 18px;
+            width: 22px;
+            height: 22px;
+            transform: rotate(-18deg);
+        }
+        .thanks-corner.c2 {
+            top: 26px;
+            right: 20px;
+            width: 17px;
+            height: 17px;
+            transform: rotate(22deg);
+            opacity: 0.75;
+        }
+        .thanks-corner.c3 {
+            bottom: 24px;
+            right: 28px;
+            width: 14px;
+            height: 14px;
+            transform: rotate(-10deg);
+            opacity: 0.6;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        /* 移动端 / 小屏适配 */
+        @media (max-width: 900px) {
+            body {
+                padding: 12px 10px calc(16px + env(safe-area-inset-bottom));
+                background-attachment: scroll;
+            }
+            .container {
+                padding: 0 16px 20px;
+                border-radius: 18px;
+                box-shadow: 0 10px 30px rgba(84, 108, 150, 0.08);
+            }
+            .app-header {
+                padding: 20px 0 14px;
+                margin-bottom: 16px;
+            }
+            .app-header h1 { font-size: 19px; }
+            .app-header p { margin-left: 15px; font-size: 12.5px; }
+            .paw-deco.paw-a { top: 14px; right: 16px; width: 28px; height: 28px; }
+            .paw-deco.paw-b { display: none; }
+            .thanks-card { padding: 26px 20px 20px; border-radius: 20px; }
+            .thanks-card p { font-size: 13px; }
+            .switch-btn {
+                width: 100%;
+                margin-bottom: 18px;
+            }
+            .switch-btn button {
+                flex: 1;
+                padding: 10px 12px;
+            }
+            .basic-card {
+                padding: 16px;
+                border-radius: 14px;
+                margin-bottom: 20px;
+            }
+            .basic-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            /* 16px 字号避免 iOS 聚焦时页面放大 */
+            select, input, textarea,
+            .filter-bar select, .filter-bar input,
+            .pagination select, .pagination input { font-size: 16px; }
+            .project-head { display: none; }
+            .project-row {
+                flex-direction: column;
+                gap: 6px;
+                padding: 14px;
+                border-radius: 14px;
+            }
+            .project-row .project-select,
+            .project-row .status-select,
+            .project-row .proj-dd,
+            .project-row .long-input {
+                width: 100%;
+            }
+            .proj-dd-panel {
+                min-width: 0;
+                max-height: 264px;
+            }
+            .project-row .long-input { min-height: 84px; }
+            .field-label {
+                display: block;
+                margin-top: 4px;
+                font-size: 12px;
+                font-weight: 500;
+                letter-spacing: 0.5px;
+                color: var(--text-muted);
+            }
+            .add-row-btn {
+                height: 48px;
+                font-size: 14.5px;
+            }
+            /* 提交按钮吸底，方便单手操作 */
+            .submit-area {
+                position: sticky;
+                bottom: 0;
+                z-index: 20;
+                margin: 20px -16px -20px;
+                padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+                border-top: 1px solid var(--border);
+                background: rgba(255, 255, 255, 0.94);
+                -webkit-backdrop-filter: blur(10px);
+                backdrop-filter: blur(10px);
+                border-radius: 0 0 18px 18px;
+                gap: 10px;
+            }
+            .submit-btn, .resubmit-btn {
+                flex: 1;
+                padding: 13px 16px;
+                font-size: 15px;
+            }
+            /* 筛选栏改为两列网格 */
+            .filter-bar {
+                display: grid;
+                grid-template-columns: 1fr auto 1fr;
+                gap: 10px 8px;
+                padding: 14px;
+                border-radius: 14px;
+            }
+            .filter-bar #filterUsername { grid-column: 1 / -1; }
+            .filter-bar #filterDateStart { grid-column: 1 / 2; }
+            .filter-bar > span { grid-column: 2 / 3; justify-self: center; }
+            .filter-bar #filterDateEnd { grid-column: 3 / -1; }
+            .filter-bar #filterBtn { grid-column: 1 / 2; }
+            .filter-bar #showAllBtn { grid-column: 2 / -1; }
+            .filter-bar button { padding: 10px 8px; }
+            .table-toolbar {
+                justify-content: stretch;
+                margin-bottom: 10px;
+            }
+            .export-btn {
+                width: 100%;
+                padding: 10px 16px;
+            }
+            /* 表格转卡片列表 */
+            .table-wrap {
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+                overflow: visible;
+                max-height: none;
+            }
+            .admin-table {
+                display: block;
+                min-width: 0;
+                table-layout: auto;
+            }
+            .admin-table thead { display: none; }
+            .admin-table tbody { display: block; }
+            .admin-table tbody tr {
+                display: block;
+                margin-bottom: 10px;
+                padding: 10px 14px;
+                border: 1px solid var(--border);
+                border-radius: 14px;
+                background-color: #fff !important;
+                box-shadow: 0 3px 12px rgba(84, 108, 150, 0.05);
+            }
+            .admin-table tbody tr:hover { background-color: #fff !important; }
+            .admin-table tbody tr.invalid {
+                background-color: #fff9f9 !important;
+                border-color: #f6e2e2;
+            }
+            .admin-table tbody tr.weekend {
+                background-color: #f7fcff !important;
+                border-color: #e2f1fb;
+            }
+            .admin-table tbody td,
+            .admin-table tbody td:nth-child(n) {
+                display: flex;
+                gap: 10px;
+                align-items: flex-start;
+                width: auto;
+                padding: 5px 0;
+                border-bottom: none;
+                white-space: normal;
+                overflow: visible;
+                text-overflow: clip;
+                word-break: break-word;
+                line-height: 1.65;
+            }
+            .admin-table tbody td::before {
+                content: attr(data-label);
+                flex: 0 0 72px;
+                color: var(--text-muted);
+                font-size: 12.5px;
+                font-weight: 500;
+                letter-spacing: 0.4px;
+                line-height: 1.7;
+            }
+            .pagination {
+                justify-content: center;
+                gap: 8px;
+                row-gap: 10px;
+                margin-top: 16px;
+            }
+            .pagination .page-info {
+                width: 100%;
+                text-align: center;
+                font-size: 12.5px;
+            }
+            .pagination button { padding: 9px 16px; }
+            .pagination #prevPageBtn,
+            .pagination #nextPageBtn { flex: 1; }
+            .pagination .page-jump input { width: 68px; }
+        }
+        @media (max-width: 420px) {
+            .container {
+                padding: 0 12px 18px;
+                border-radius: 14px;
+            }
+            .submit-area {
+                margin: 18px -12px -18px;
+                padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+                border-radius: 0 0 14px 14px;
+            }
+            .admin-table tbody td::before { flex-basis: 64px; }
         }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.38.4/dist/umd/supabase.min.js"></script>
@@ -285,36 +1111,54 @@
 </head>
 <body>
 <div class="container">
+    <span class="paw-deco paw-a"></span>
+    <span class="paw-deco paw-b"></span>
+    <div class="app-header">
+        <h1>日报填写系统</h1>
+        <p>啦啦啦，今天是周五!</p>
+    </div>
+
     <div class="switch-btn">
-        <button id="userBtn">用户填写界面</button>
+        <button id="userBtn" class="active">用户填写界面</button>
         <button id="adminBtn">查看界面</button>
     </div>
 
     <div class="form-section active" id="formSection">
-        <div class="date-row">
-            <label>填写所选日期：</label>
-            <input type="date" id="fillDate">
-        </div>
-        <div class="form-row">
-            <label>姓名：</label>
-            <select id="username" required>
-                <option value="">请选择姓名</option>
-            </select>
-        </div>
-        <div class="form-row">
-            <label>工作状态：</label>
-            <select id="workStatusSelect">
-                <option value="正常工作">正常工作</option>
-                <option value="调休">调休</option>
-                <option value="年假">年假</option>
-                <option value="事假">事假</option>
-                <option value="病假">病假</option>
-                <option value="其他">其他</option>
-            </select>
+        <div class="basic-card">
+            <div class="basic-grid">
+                <div class="date-row">
+                    <label>填写所选日期：（提交哪天的日报选哪天）</label>
+                    <input type="date" id="fillDate">
+                </div>
+                <div class="form-row">
+                    <label>姓名：</label>
+                    <select id="username" required>
+                        <option value="">请选择姓名</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>工作状态：</label>
+                    <select id="workStatusSelect">
+                        <option value="正常工作">正常工作</option>
+                        <option value="调休">调休</option>
+                        <option value="年假">年假</option>
+                        <option value="事假">事假</option>
+                        <option value="病假">病假</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+            </div>
         </div>
 
+        <div class="section-title">项目明细</div>
+        <div class="project-head">
+            <span>项目名称</span>
+            <span>工作内容</span>
+            <span>完成进度</span>
+        </div>
         <div id="projectRowsContainer">
             <div class="project-row">
+                <span class="field-label">项目名称</span>
                 <select class="project-select">
                     <option value="">请选择项目</option>
                     <option value="上海消防-应龙智能体">上海消防-应龙智能体</option>
@@ -337,7 +1181,9 @@
                     <option value="库帕思门户">库帕思门户</option>
                     <option value="其他（@郭耀添加）">其他（@郭耀添加）</option>
                 </select>
+                <span class="field-label">工作内容</span>
                 <textarea class="long-input" placeholder="项目内容；每次仅填写一条，不要序号。"></textarea>
+                <span class="field-label">完成进度</span>
                 <select class="status-select">
                     <option value="10%">10%</option>
                     <option value="30%">30%</option>
@@ -347,6 +1193,7 @@
                 </select>
             </div>
             <div class="project-row">
+                <span class="field-label">项目名称</span>
                 <select class="project-select">
                     <option value="">请选择项目</option>
                     <option value="上海消防-应龙智能体">上海消防-应龙智能体</option>
@@ -369,7 +1216,9 @@
                     <option value="库帕思门户">库帕思门户</option>
                     <option value="其他（@郭耀添加）">其他（@郭耀添加）</option>
                 </select>
+                <span class="field-label">工作内容</span>
                 <textarea class="long-input" placeholder="项目内容；每次仅填写一条，不要序号。"></textarea>
+                <span class="field-label">完成进度</span>
                 <select class="status-select">
                     <option value="10%">10%</option>
                     <option value="30%">30%</option>
@@ -380,7 +1229,7 @@
             </div>
         </div>
 
-        <button class="add-row-btn" id="addRowBtn">+</button>
+        <button class="add-row-btn" id="addRowBtn">＋ 添加一行项目</button>
         <div class="submit-area" id="submitArea">
             <button class="submit-btn" id="submitBtn">提交</button>
         </div>
@@ -399,7 +1248,10 @@
             <button id="showAllBtn">显示全部</button>
         </div>
 
-        <button class="export-btn" id="exportBtn">导出Excel</button>
+        <div class="table-toolbar">
+            <button class="export-btn" id="exportBtn">导出Excel</button>
+        </div>
+        <div class="table-wrap">
         <table class="admin-table" id="adminTable">
             <thead>
                 <tr>
@@ -415,6 +1267,7 @@
             </thead>
             <tbody></tbody>
         </table>
+        </div>
         <div class="pagination" id="pagination">
             <span class="page-info" id="pageTotalInfo"></span>
             <span class="page-info" id="pageRangeInfo"></span>
@@ -434,12 +1287,28 @@
     </div>
 </div>
 
+<div class="thanks-mask" id="thanksMask">
+    <div class="thanks-card" role="dialog" aria-modal="true" aria-labelledby="thanksTitle">
+        <span class="thanks-corner c1"></span>
+        <span class="thanks-corner c2"></span>
+        <span class="thanks-corner c3"></span>
+        <div class="thanks-paw"></div>
+        <h3 id="thanksTitle">您辛苦了！</h3>
+        <p id="thanksText">今天的日报已经收好啦，喝口水、伸个懒腰，早点休息～</p>
+        <button class="thanks-btn" id="thanksCloseBtn">好的，收到</button>
+    </div>
+</div>
+
 <script>
     const SUPABASE_URL = "https://avtrtxgzsakanawxvuiv.supabase.co";
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF2dHJ0eGd6c2FrYW5hd3h2dWl2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM3MjQ5MDcsImV4cCI6MjA4OTMwMDkwN30.SIvHaxe0ao2g-EbXqjYu9DkRaXzrUK6APeSXGNX3uZ8";
     const TABLE_NAME = "daily_reports"; // 对应 Data API：/rest/v1/daily_reports
-    
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const hasSupabaseSdk = typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function';
+    const hasSupabaseConfig = hasSupabaseSdk && Boolean(SUPABASE_URL && SUPABASE_KEY);
+    // 未填写地址/密钥（或 SDK 未加载）时不让脚本中断，页面交互仍然可用
+    const supabase = hasSupabaseConfig ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+    const MISSING_CONFIG_TIP = '数据服务未就绪：请先填写脚本顶部的 SUPABASE_URL 与 SUPABASE_KEY，并确认网络可加载 Supabase SDK';
     
     let isSubmitted = false;
     let userReports = [];
@@ -507,6 +1376,10 @@
     }
 
     async function loadReports() {
+        if (!supabase) {
+            console.warn(MISSING_CONFIG_TIP);
+            return [];
+        }
         try {
             const { data, error } = await supabase
                 .from(TABLE_NAME)
@@ -529,6 +1402,10 @@
 
     // 提交：每条项目记录插入一行
     async function saveReport(rows) {
+        if (!supabase) {
+            alert(MISSING_CONFIG_TIP);
+            return false;
+        }
         try {
             const { data: insertData, error: insertError } = await supabase
                 .from(TABLE_NAME)
@@ -553,6 +1430,10 @@
 
     // 作废：只作废最后一次提交的所有记录
     async function invalidateLastSubmit() {
+        if (!supabase) {
+            alert(MISSING_CONFIG_TIP);
+            return false;
+        }
         if (!lastSubmittedIds.length) {
             alert('无可作废的提交记录');
             return false;
@@ -579,6 +1460,7 @@
     // 自动作废：同一姓名+同一日期，将历史有效记录全部置为失效（只保留最新一次提交）
     // 无旧记录时返回 null（跳过作废，直接写入新记录）；有旧记录被作废返回 true；出错返回 false
     async function invalidatePreviousSubmits(usernameVal, fillDateVal) {
+        if (!supabase) return null;
         try {
             // 先查：当天该姓名是否存在有效旧记录，没有就直接跳过作废
             const { count, error: countError } = await supabase
@@ -620,8 +1502,82 @@
     window.onload = async function () {
         document.getElementById('fillDate').value = formatDate(new Date());
         initNameSelects();
+        enhanceProjectSelects();
         await loadReports();
     };
+
+    // 项目名称：把原生 select 换成高度受限的可爱下拉（约露 8 项，靠右侧滚动）
+    function enhanceProjectSelects() {
+        document.querySelectorAll('.project-row .project-select').forEach(enhanceProjectSelect);
+    }
+
+    function closeAllProjectDropdowns() {
+        document.querySelectorAll('.proj-dd.open').forEach(el => el.classList.remove('open'));
+    }
+
+    function enhanceProjectSelect(sel) {
+        if (!sel || sel.dataset.ddReady === '1') return;
+        sel.dataset.ddReady = '1';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'proj-dd';
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'proj-dd-trigger';
+        trigger.innerHTML = '<span class="proj-dd-label"></span><i class="proj-dd-caret"></i>';
+
+        const panel = document.createElement('div');
+        panel.className = 'proj-dd-panel';
+
+        Array.from(sel.options).forEach(opt => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'proj-dd-option';
+            item.textContent = opt.value ? opt.textContent : '请选择项目';
+            item.dataset.value = opt.value;
+            item.onclick = () => {
+                sel.value = opt.value;
+                sync();
+                wrap.classList.remove('open');
+            };
+            panel.appendChild(item);
+        });
+
+        wrap.appendChild(trigger);
+        wrap.appendChild(panel);
+        sel.parentNode.insertBefore(wrap, sel.nextSibling);
+
+        const label = trigger.querySelector('.proj-dd-label');
+
+        function sync() {
+            const v = sel.value;
+            label.textContent = v || '请选择项目';
+            label.classList.toggle('is-placeholder', !v);
+            panel.querySelectorAll('.proj-dd-option').forEach(o => {
+                o.classList.toggle('selected', o.dataset.value === v);
+            });
+        }
+
+        trigger.onclick = (e) => {
+            e.stopPropagation();
+            const willOpen = !wrap.classList.contains('open');
+            closeAllProjectDropdowns();
+            if (willOpen) wrap.classList.add('open');
+        };
+
+        sel._ddSync = sync;
+        sync();
+    }
+
+    function syncProjectDropdown(sel) {
+        if (sel && typeof sel._ddSync === 'function') sel._ddSync();
+    }
+
+    document.addEventListener('click', closeAllProjectDropdowns);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllProjectDropdowns();
+    });
 
     const userBtn = document.getElementById('userBtn');
     const adminBtn = document.getElementById('adminBtn');
@@ -631,11 +1587,15 @@
     userBtn.onclick = () => {
         formSection.classList.add('active');
         adminSection.classList.remove('active');
+        userBtn.classList.add('active');
+        adminBtn.classList.remove('active');
     };
 
     adminBtn.onclick = async () => {
         formSection.classList.remove('active');
         adminSection.classList.add('active');
+        userBtn.classList.remove('active');
+        adminBtn.classList.add('active');
         await loadReports();
         renderAdminTable();
     };
@@ -647,6 +1607,7 @@
         const row = document.createElement('div');
         row.className = 'project-row';
         row.innerHTML = `
+            <span class="field-label">项目名称</span>
             <select class="project-select">
                 <option value="">请选择项目</option>
                 <option value="上海消防-应龙智能体">上海消防-应龙智能体</option>
@@ -669,7 +1630,9 @@
                 <option value="库帕思门户">库帕思门户</option>
                 <option value="其他（@郭耀添加）">其他（@郭耀添加）</option>
             </select>
+            <span class="field-label">工作内容</span>
             <textarea class="long-input" placeholder="项目内容；每次仅填写一条，不要序号。"></textarea>
+            <span class="field-label">完成进度</span>
             <select class="status-select">
                 <option value="10%">10%</option>
                 <option value="30%">30%</option>
@@ -678,6 +1641,7 @@
                 <option value="已完成">已完成</option>
             </select>`;
         projectRowsContainer.appendChild(row);
+        enhanceProjectSelect(row.querySelector('.project-select'));
     };
 
     const submitBtn = document.getElementById('submitBtn');
@@ -769,7 +1733,9 @@
             document.getElementById('fillDate').value = formatDate(new Date());
             document.querySelectorAll('.project-row').forEach((r, i) => {
                 if (i < 2) {
-                    r.querySelector('.project-select').value = '';
+                    const projSel = r.querySelector('.project-select');
+                    projSel.value = '';
+                    syncProjectDropdown(projSel);
                     r.querySelector('.long-input').value = '';
                     r.querySelector('.status-select').value = '30%';
                 } else {
@@ -778,7 +1744,9 @@
             });
             alert('已作废本次提交记录，可重新填写');
         };
-        alert(invOk ? '提交成功！当日同姓名之前提交的记录已自动作废。' : '提交成功！');
+        showThanks(invOk
+            ? '提交成功，当日同姓名之前的记录已自动作废。今天的日报已经收好啦，早点休息，别太累～'
+            : '提交成功，今天的日报已经收好啦，喝口水、伸个懒腰吧～');
     };
 
     // 组装展示数据：真实记录 + 周末默认记录（未提交者自动补"周末"状态）
@@ -849,15 +1817,34 @@
             } else if (rep.is_invalid) {
                 tr.classList.add('invalid');
             }
+            const progressBadge = (p) => {
+                if (!p || p === '-') return '<span class="badge badge-muted">-</span>';
+                if (p === '已完成') return `<span class="badge badge-done">${p}</span>`;
+                if (p === '70%') return `<span class="badge badge-high">${p}</span>`;
+                if (p === '50%') return `<span class="badge badge-mid">${p}</span>`;
+                if (p === '30%') return `<span class="badge badge-low">${p}</span>`;
+                return `<span class="badge badge-start">${p}</span>`;
+            };
+            const statusBadge = (s) => {
+                if (!s || s === '-') return '<span class="badge badge-muted">-</span>';
+                if (s === '正常工作') return `<span class="badge badge-status-normal">${s}</span>`;
+                if (s === '调休' || s === '年假') return `<span class="badge badge-status-leave">${s}</span>`;
+                return `<span class="badge badge-status-other">${s}</span>`;
+            };
+            const recordBadge = rep._virtual
+                ? '<span class="badge badge-weekend">周末</span>'
+                : (rep.is_invalid
+                    ? '<span class="badge badge-invalid">已作废</span>'
+                    : '<span class="badge badge-valid">有效</span>');
             tr.innerHTML = `
-                <td>${rep.fill_date}</td>
-                <td>${rep.submit_time}</td>
-                <td>${rep.username}</td>
-                <td>${rep.project_name || '-'}</td>
-                <td>${rep.work_content || '-'}</td>
-                <td>${rep.progress || '-'}</td>
-                <td>${rep._virtual ? '-' : (rep.work_status || '正常工作')}</td>
-                <td>${rep._virtual ? '周末' : (rep.is_invalid ? '已作废' : '有效')}</td>
+                <td data-label="填写日期">${rep.fill_date}</td>
+                <td data-label="提交时间">${rep.submit_time}</td>
+                <td data-label="姓名">${rep.username}</td>
+                <td data-label="项目名称">${rep.project_name || '-'}</td>
+                <td data-label="工作内容">${rep.work_content || '-'}</td>
+                <td data-label="完成进度">${progressBadge(rep.progress)}</td>
+                <td data-label="工作状态">${rep._virtual ? '-' : statusBadge(rep.work_status || '正常工作')}</td>
+                <td data-label="记录状态">${recordBadge}</td>
             `;
             tbody.appendChild(tr);
         });
@@ -941,6 +1928,27 @@
         XLSX.utils.book_append_sheet(wb, ws, '日报');
         XLSX.writeFile(wb, `日报_${new Date().toLocaleDateString().replace(/\//g, '-')}.xlsx`);
     };
+
+    // 提交成功 · "您辛苦了"弹窗
+    const thanksMask = document.getElementById('thanksMask');
+    const thanksText = document.getElementById('thanksText');
+
+    function showThanks(text) {
+        thanksText.textContent = text;
+        thanksMask.classList.add('show');
+    }
+
+    function hideThanks() {
+        thanksMask.classList.remove('show');
+    }
+
+    document.getElementById('thanksCloseBtn').onclick = hideThanks;
+    thanksMask.onclick = (e) => {
+        if (e.target === thanksMask) hideThanks();
+    };
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') hideThanks();
+    });
 </script>
 </body>
 </html>
