@@ -206,6 +206,14 @@
             font-weight: 600;
             color: #6b7a93;
         }
+        /* 填写所选日期：整块都是热区，不必只点右侧日历图标 */
+        #fillDate,
+        #fillDate::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+        }
+        .date-row label[for="fillDate"] {
+            cursor: pointer;
+        }
         #username {
             font-weight: 600;
             color: var(--text);
@@ -1115,7 +1123,7 @@
     <span class="paw-deco paw-b"></span>
     <div class="app-header">
         <h1>日报填写系统</h1>
-        <p>啦啦啦，今天是周五！！！（手机也能填哦）</p>
+        <p>啦啦啦，今天是周五!</p>
     </div>
 
     <div class="switch-btn">
@@ -1127,7 +1135,7 @@
         <div class="basic-card">
             <div class="basic-grid">
                 <div class="date-row">
-                    <label>填写所选日期：（提交哪天的日报选哪天）</label>
+                    <label for="fillDate">填写所选日期：（提交哪天的日报选哪天）</label>
                     <input type="date" id="fillDate">
                 </div>
                 <div class="form-row">
@@ -1579,6 +1587,19 @@
         if (e.key === 'Escape') closeAllProjectDropdowns();
     });
 
+    // 填写所选日期：点击框内任意位置（或标题）都能唤起日期选择面板
+    document.addEventListener('click', (e) => {
+        const label = e.target.closest('label[for="fillDate"]');
+        const el = label ? document.getElementById('fillDate') : e.target.closest('#fillDate');
+        if (!el || el.disabled) return;
+        if (typeof el.showPicker !== 'function') return; // 旧浏览器沿用原生点击行为
+        try {
+            el.showPicker();
+        } catch (err) {
+            // 原生面板已展开时再次唤开会报错，忽略即可
+        }
+    });
+
     const userBtn = document.getElementById('userBtn');
     const adminBtn = document.getElementById('adminBtn');
     const formSection = document.getElementById('formSection');
@@ -1745,8 +1766,8 @@
             alert('已作废本次提交记录，可重新填写');
         };
         showThanks(invOk
-            ? '提交成功，当日同姓名之前的记录已自动作废。今天的日报已经收好啦！'
-            : '提交成功，今天的日报已经收好啦！');
+            ? '提交成功，当日同姓名之前的记录已自动作废。今天的日报已经收好啦，早点休息，别太累～'
+            : '提交成功，今天的日报已经收好啦，喝口水、伸个懒腰吧～');
     };
 
     // 组装展示数据：真实记录 + 周末默认记录（未提交者自动补"周末"状态）
